@@ -294,3 +294,5 @@ throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
     return RESULT;
 }
 ```
+
+* [grammars/silver/modification/impide/cstast/Syntax.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/modification/impide/cstast/Syntax.sv) generates Terminal instantiation in a single unreadable 7500-character-long line in generated/src/silver/modification/impide/cstast/Init.java.
