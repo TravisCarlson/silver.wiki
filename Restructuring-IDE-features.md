@@ -7,7 +7,7 @@
 
 ## Notes
 ### Terminal Constructors
-* Terminal constructors are in [runtime/java/src/common/Terminal.java](https://github.com/TravisCarlson/silver/blob/feature/ide/runtime/java/src/common/Terminal.java)
+* [runtime/java/src/common/Terminal.java](https://github.com/TravisCarlson/silver/blob/feature/ide/runtime/java/src/common/Terminal.java)
 ```java
 public final class Terminal {
 	final public StringCatter lexeme;
@@ -135,5 +135,162 @@ top::SyntaxDcl ::= n::String regex::Regex_R modifiers::SyntaxTerminalModifiers
     "    <Submits>" ++ modifiers.submitsXML ++ "</Submits>\n" ++ 
     "    <Dominates>" ++ modifiers.dominatesXML ++ "</Dominates>\n" ++
     "  </Terminal>\n";
+}
+```
+
+### Terminal Generation
+* [grammars/silver/translation/java/core/BuiltInFunctions.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/translation/java/core/BuiltInFunctions.sv) generates Terminal instantiation in `evalForward()` in these files:
+```
+generated/src/silver/modification/autocopyattr/PattributeDclAuto.java
+generated/src/silver/modification/copper/PseperatedTerminalPrefix.java
+generated/src/silver/modification/copper/PpushTokenStmt.java
+generated/src/silver/modification/copper/PdisambiguateParserComponent.java
+generated/src/silver/translation/java/core/Init.java
+generated/src/silver/extension/deprecation/PemptyProductionBodySemi.java
+generated/src/silver/extension/deprecation/PbuildsStmt.java
+generated/src/silver/extension/functorattrib/PmakeArgs.java
+generated/src/silver/extension/functorattrib/PpropagateOne.java
+generated/src/silver/extension/functorattrib/PmakeAnnoArgs.java
+generated/src/silver/extension/patternmatching/Init.java
+generated/src/silver/extension/patternmatching/PensureDecoratedExpr.java
+generated/src/silver/extension/patternmatching/PmakeLet.java
+generated/src/silver/extension/patternmatching/PconvStringsToVarBinders.java
+generated/src/silver/extension/patternmatching/PcaseExpr_c.java
+generated/src/silver/extension/patternmatching/PallConCaseTransform.java
+generated/src/silver/extension/doc/core/PdocFunctionDcl.java
+generated/src/silver/extension/doc/core/PdocProductionDecl.java
+generated/src/silver/extension/doc/core/PnoDocGlobalValueDclConcrete.java
+generated/src/silver/extension/doc/core/PnoDocConcreteProductionDcl.java
+generated/src/silver/extension/doc/core/PdocConcreteProductionDcl.java
+generated/src/silver/extension/doc/core/PdocAnnotationDcl.java
+generated/src/silver/extension/doc/core/PdocGlobalValueDclConcrete.java
+generated/src/silver/extension/doc/core/PdocNonterminalWithDcl.java
+generated/src/silver/extension/doc/core/PnoDocProductionDecl.java
+generated/src/silver/extension/doc/core/PdocAttributionDcl.java
+generated/src/silver/extension/doc/core/PnoDocAttributionDcl.java
+generated/src/silver/extension/doc/core/PdocAspectProductionDcl.java
+generated/src/silver/extension/doc/core/PnoDocAspectFunctionDcl.java
+generated/src/silver/extension/doc/core/PnoDocAspectProductionDcl.java
+generated/src/silver/extension/doc/core/PnoDocAnnotationDcl.java
+generated/src/silver/extension/doc/core/PnoDocNonterminalWithDcl.java
+generated/src/silver/extension/doc/core/PdocAspectFunctionDcl.java
+generated/src/silver/extension/doc/core/PnoDocFunctionDcl.java
+generated/src/silver/extension/doc/core/PdocNonterminalDcl.java
+generated/src/silver/extension/doc/core/PnoDocNonterminalDcl.java
+generated/src/silver/extension/treegen/PderiveArbitraryOn.java
+generated/src/silver/extension/treegen/Init.java
+generated/src/silver/extension/treegen/PderiveGenerateOn.java
+generated/src/silver/extension/treegen/PderiveEqOn.java
+generated/src/silver/extension/treegen/Ptestforagdcl.java
+generated/src/silver/extension/treegen/PgenerateExprChain.java
+generated/src/silver/extension/treegen/PcallGenArb.java
+generated/src/silver/extension/treegen/PgenerateTestFor.java
+generated/src/silver/extension/treegen/PgenerateCheckEqMRuleList.java
+generated/src/silver/extension/treegen/Pfoldpattlist.java
+generated/src/silver/extension/treegen/PzipCheckEqCalls.java
+generated/src/silver/extension/treegen/Pfoldmrl.java
+generated/src/silver/extension/templating/Init.java
+generated/src/silver/extension/templating/PsingleLineTemplateExpr.java
+generated/src/silver/extension/templating/PtemplateExpr.java
+generated/src/silver/extension/easyterminal/PregExprEasyTerm.java
+generated/src/silver/extension/easyterminal/PterminalExprReg.java
+generated/src/silver/extension/easyterminal/PaspectRHSElemEasyReg.java
+generated/src/silver/extension/testing/PmainTestSuite_p.java
+generated/src/silver/extension/testing/PstrCnst.java
+generated/src/silver/extension/testing/PequalityTest2_p.java
+generated/src/silver/extension/testing/PfoldStringExprs.java
+generated/src/silver/extension/testing/PattrAcc.java
+generated/src/silver/extension/testing/PmakeTestSuite_p.java
+generated/src/silver/extension/convenience/PproductionDclStmt.java
+generated/src/silver/extension/convenience/PshortLocalDecl.java
+generated/src/silver/extension/convenience/PshortProductionDecl.java
+generated/src/silver/extension/convenience/PmakeOccursDclsHelp.java
+generated/src/silver/extension/auto_ast/PaccessAst.java
+generated/src/silver/extension/auto_ast/PautoAstDcl.java
+generated/src/silver/extension/list/Init.java
+generated/src/silver/extension/list/PlistType.java
+generated/src/silver/extension/monad/PcondDoBodyElse.java
+generated/src/silver/extension/monad/PmName.java
+generated/src/silver/extension/monad/PreturnExpr.java
+generated/src/silver/extension/monad/PreturnUnitExpr.java
+generated/src/silver/extension/monad/PconsDoBodyStmt.java
+generated/src/silver/extension/monad/PcondDoBody.java
+generated/src/silver/extension/monad/PbindExpr.java
+generated/src/silver/extension/monad/PletExprDoBodyStmts.java
+generated/src/silver/definition/type/syntax/PbotlNone.java
+generated/src/silver/definition/concrete_syntax/PconcreteProductionDcl.java
+generated/src/silver/definition/regex/PconcatenateRegex.java
+generated/src/silver/definition/core/PterminalFunction.java
+generated/src/silver/definition/core/PaccessBounceDecorate.java
+generated/src/silver/definition/core/PterminalFunctionInherited.java
+generated/src/silver/definition/core/PapplicationExpr.java
+generated/src/silver/definition/core/PforwardsToWith.java
+generated/src/silver/definition/core/PapplicationEmpty.java
+generated/src/silver/definition/core/PannotateDcl.java
+generated/src/silver/definition/core/PterminalFunctionLineCol.java
+generated/src/silver/definition/core/PfoldAppExprs.java
+generated/src/silver/definition/core/PqName.java
+generated/src/silver/definition/core/PaccessBounceUndecorate.java
+generated/src/silver/definition/core/PapplicationAnno.java
+generated/src/silver/definition/core/PproductionAttributeDcl.java
+generated/src/silver/definition/core/Pname.java
+generated/src/silver/definition/core/PproductionRHSElemType.java
+generated/src/silver/definition/core/PmkFunctionInvocation.java
+```
+
+* A seemingly representative example from generated/src/silver/definition/core/PapplicationExpr.java:
+```java
+@Override
+public common.Node evalForward(final common.DecoratedNode context) {
+        return ((silver.definition.core.NExpr)new
+silver.definition.core.Papplication(common.Thunk.transformUndecorate(context.childDecoratedLazy(silver.definition.core.PapplicationExpr.i_e)),
+context.childAsIsLazy(silver.definition.core.PapplicationExpr.i__G_2),
+common.Thunk.transformUndecorate(context.childDecoratedLazy(silver.definition.core.PapplicationExpr.i_es)),
+new common.Thunk<Object>(context) { public final Object doEval(final common.DecoratedNode context)
+{ return new common.Terminal((new common.StringCatter(",")), (core.NLocation)((core.NLocation)new core.Ploc((new
+common.StringCatter("??")), Integer.valueOf((int)-1), Integer.valueOf((int)-1), Integer.valueOf((int)-1),
+Integer.valueOf((int)-1), Integer.valueOf((int)-1), Integer.valueOf((int)-1)))); } }, new common.Thunk<Object>
+context) { public final Object doEval(final common.DecoratedNode context) { return
+((silver.definition.core.NAnnoAppExprs)new silver.definition.core.PemptyAnnoAppExprs(((core.NLocation)
+(common.Terminal)context.childAsIs(silver.definition.core.PapplicationExpr.i__G_0)).location))); } },
+context.childAsIsLazy(silver.definition.core.PapplicationExpr.i__G_0), new common.Thunk<Object>(context) { public
+final Object doEval(final common.DecoratedNode context) { return ((core.NLocation)
+(silver.definition.core.NExpr)context.undecorate()).getAnno_core_location()); } }));
+}
+```
+
+* [grammars/silver/definition/concrete_syntax/ast/Syntax.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/definition/concrete_syntax/ast/Syntax.sv) generates Terminal instantiation in `runSemanticAction_*()` in these files:
+```
+generated/src/silver/composed/Default/Parser_silver_composed_Default_svParse.copper
+generated/src/silver/composed/Default/Parser_silver_composed_Default_svParse.java
+generated/src/silver/composed/Default/Parser_silver_composed_Default_sviParse.java
+generated/src/silver/composed/Default/Parser_silver_composed_Default_sviParse.copper
+generated/src/silver/definition/concrete_syntax/ast/PsyntaxTerminal.java
+```
+
+* Representative lines from the *Parse.copper and *Parse.java files are below. PsyntaxTerminal.java instantiates the Terminal in an unreadable 7500-character-long line.
+```
+  <Terminal id="silver_definition_concrete_syntax_Association_kwd">
+    <PP>silver:definition:concrete_syntax:Association_kwd</PP>
+    <Regex><Concatenation><CharacterSet><SingleCharacter char="a"/></CharacterSet><CharacterSet><SingleCharacter char="s"/></CharacterSet><CharacterSet><SingleCharacter char="s"/></CharacterSet><CharacterSet><SingleCharacter char="o"/></CharacterSet><CharacterSet><SingleCharacter char="c"/></CharacterSet><CharacterSet><SingleCharacter char="i"/></CharacterSet><CharacterSet><SingleCharacter char="a"/></CharacterSet><CharacterSet><SingleCharacter char="t"/></CharacterSet><CharacterSet><SingleCharacter char="i"/></CharacterSet><CharacterSet><SingleCharacter char="o"/></CharacterSet><CharacterSet><SingleCharacter char="n"/></CharacterSet></Concatenation></Regex>
+    <Type>common.Terminal</Type>
+    <Code><![CDATA[
+RESULT = new common.Terminal(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());
+]]></Code>
+    <InClasses><TerminalClassRef id="silver_definition_core_KEYWORD" grammar="host" /></InClasses>
+    <Submits></Submits>
+    <Dominates></Dominates>
+  </Terminal>
+```
+
+```java
+public common.Terminal runSemanticAction_1(final String lexeme)
+throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
+{
+    common.Terminal RESULT = null;
+         
+    RESULT = new common.Terminal(lexeme,virtualLocation (int)getStartRealLocation().getPos(),int)getEndRealLocation().getPos());
+
+    return RESULT;
 }
 ```
