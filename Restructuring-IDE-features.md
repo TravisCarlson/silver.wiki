@@ -295,4 +295,38 @@ throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
 }
 ```
 
-* [grammars/silver/modification/impide/cstast/Syntax.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/modification/impide/cstast/Syntax.sv) generates Terminal instantiation in a single unreadable 7500-character-long line in generated/src/silver/modification/impide/cstast/Init.java.
+* After running ./make-ide, [grammars/silver/modification/impide/cstast/Syntax.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/modification/impide/cstast/Syntax.sv) generates Terminal instantiation in the following files in addition to a single unreadable 7500-character-long line in generated/src/silver/modification/impide/cstast/Init.java. The generated code is similar to the *Parse.copper and *Parse.java code above with the addition of an `addToken()` line.
+```
+generated/ide/silver.composed.idetest/plugin/resource/grammars/silver/modification/impide/cstast/Syntax.sv
+generated/ide/silver.composed.idetest/plugin/src/silver/composed/idetest/copper/parser/Parser_silver_composed_Default_svParse.copper
+generated/ide/silver.composed.idetest/plugin/src/silver/composed/idetest/copper/parser/Parser_silver_composed_Default_svParse.java
+generated/ide/silver.composed.idetest/plugin/target/classes/silver/composed/idetest/copper/parser/Parser_silver_composed_Default_svParse.copper
+```
+```
+  <Terminal id="silver_definition_concrete_syntax_Association_kwd">
+    <PP>silver:definition:concrete_syntax:Association_kwd</PP>
+    <Regex><Concatenation><CharacterSet><SingleCharacter char="a"/></CharacterSet><CharacterSet><SingleCharacter char="s"/></CharacterSet><CharacterSet><SingleCharacter char="s"/></CharacterSet><CharacterSet><SingleCharacter char="o"/></CharacterSet><CharacterSet><SingleCharacter char="c"/></CharacterSet><CharacterSet><SingleCharacter char="i"/></CharacterSet><CharacterSet><SingleCharacter char="a"/></CharacterSet><CharacterSet><SingleCharacter char="t"/></CharacterSet><CharacterSet><SingleCharacter char="i"/></CharacterSet><CharacterSet><SingleCharacter char="o"/></CharacterSet><CharacterSet><SingleCharacter char="n"/></CharacterSet></Concatenation></Regex>
+    <Type>common.Terminal</Type>
+    <Code><![CDATA[
+RESULT = new  common.Terminal(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());
+  addToken(_terminal, (int)getStartRealLocation().getPos(), (int)getEndRealLocation().getPos());
+]]></Code>
+    <InClasses><TerminalClassRef id="silver_definition_core_KEYWORD" grammar="host" /></InClasses>
+    <Submits></Submits>
+    <Dominates></Dominates>
+  </Terminal>
+```
+
+```java
+public common.Terminal runSemanticAction_1(final String lexeme)
+throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
+{
+    common.Terminal RESULT = null;
+            
+    RESULT = new  common.Terminal(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());
+    addToken(_terminal, (int)getStartRealLocation().getPos(), (int)getEndRealLocation().getPos());
+
+    return RESULT;
+}
+```
+
