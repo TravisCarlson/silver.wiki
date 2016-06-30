@@ -1,12 +1,12 @@
-## Background
+# Background
 * [Issue #81](https://github.com/melt-umn/silver/issues/81)
 
-## Progress
+# Progress
 * [feature/ide](https://github.com/TravisCarlson/silver/tree/feature/ide) branch
 * [1c7b38e](https://github.com/TravisCarlson/silver/commit/1c7b38e5e90dfe34861461107e723f7d73f1635e):  rename TerminalRecord as Terminal
 
-## Notes
-### Terminal Constructors
+# Notes
+## Terminal Constructors
 * [runtime/java/src/common/Terminal.java](https://github.com/TravisCarlson/silver/blob/feature/ide/runtime/java/src/common/Terminal.java)
 ```java
 public final class Terminal {
@@ -40,7 +40,7 @@ public final class Terminal {
 	}
 ...
 ```
-### Terminal Instantiation
+## Terminal Instantiation
 * [grammars/silver/translation/java/core/BuiltInFunctions.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/translation/java/core/BuiltInFunctions.sv)
 ```
 aspect production terminalConstructor
@@ -138,7 +138,7 @@ top::SyntaxDcl ::= n::String regex::Regex_R modifiers::SyntaxTerminalModifiers
 }
 ```
 
-### Terminal Generation
+## Terminal Generation
 * [grammars/silver/translation/java/core/BuiltInFunctions.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/translation/java/core/BuiltInFunctions.sv) generates Terminal instantiation in `evalForward()` in these files:
 ```
 generated/src/silver/modification/autocopyattr/PattributeDclAuto.java
