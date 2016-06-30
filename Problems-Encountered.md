@@ -25,7 +25,8 @@ Caused by: java.lang.ClassNotFoundException: common.TerminalRecord
 	at java.lang.ClassLoader.loadClass(ClassLoader.java:358)
 	... 7 more
 ```
-
-
 * Commit [1c7b38e](https://github.com/melt-umn/silver/commit/1c7b38e5e90dfe34861461107e723f7d73f1635e) renamed `TerminalRecord` to `Terminal`.
-* Files generated for ableC still existed under `silver/generated/src/` but were not updated by silver's `deep-rebuild` or ableC's `build`. They also were not removed by ableC or silver's `./deep-clean`. To remove, run silver's `./deep-clean -delete all` with given arguments.
+* Files generated for ableC still existed under `silver/generated/src/` but were not updated by silver's `deep-rebuild` or ableC's `build`. They also were not removed by ableC or silver's `./deep-clean`.
+
+### Solution
+* To remove the old generated files, run silver's `./deep-clean -delete all` with given arguments.
