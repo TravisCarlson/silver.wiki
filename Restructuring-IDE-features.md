@@ -333,7 +333,7 @@ throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
 * Start with something like this change to [grammars/silver/definition/concrete_syntax/ast/Syntax.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/definition/concrete_syntax/ast/Syntax.sv) which generates the generated/src/silver/composed/Default/Parser_silver_composed_Default_svParse.java further below.
 * Trim the name from Tsilver_definition_concrete_syntax_Association_kwd to TAssociation_kwd?
 * Where to generate the TAssocation_kwd class as described in [this comment](https://github.com/melt-umn/silver/issues/81#issuecomment-228157722)?
-* How to do something similar in [grammars/silver/translation/java/core/BuiltInFunctions.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/translation/java/core/BuiltInFunctions.sv)?
+
 ```diff
 diff --git a/grammars/silver/definition/concrete_syntax/ast/Syntax.sv b/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
 index 7d5e6ac..714f7c9 100644
@@ -375,5 +375,42 @@ throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
     RESULT = new common.Tsilver_definition_concrete_syntax_Association_kwd(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());
 
     return RESULT;     
+}
+```
+
+* How to do something similar in [grammars/silver/translation/java/core/BuiltInFunctions.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/translation/java/core/BuiltInFunctions.sv)?
+* Something like this? Is t.pp the terminal name? See the new generated/src/silver/extension/patternmatching/Init.java after this change.
+```diff
+diff --git a/grammars/silver/translation/java/core/BuiltInFunctions.sv b/grammars/silver/translation/java/core/BuiltInFunctions.sv
+index 05c0cd1..b6a4bec 100644
+--- a/grammars/silver/translation/java/core/BuiltInFunctions.sv
++++ b/grammars/silver/translation/java/core/BuiltInFunctions.sv
+@@ -58,7 +58,7 @@ top::Expr ::= 'new' '(' e::Expr ')'
+ aspect production terminalConstructor
+ top::Expr ::= 'terminal' '(' t::Type ',' es::Expr ',' el::Expr ')'
+ {
+-  top.translation = "new common.Terminal(" ++ es.translation ++ ", (core.NLocation)" ++ el.translation ++ ")";
++  top.translation = "new common.T" ++ t.pp ++ "(" ++ es.translation ++ ", (core.NLocation)" ++ el.translation ++ ")";
+ 
+   top.lazyTranslation = wrapThunk(top.translation, top.blockContext.lazyApplication);
+ }
+```
+
+```java
+@Override
+public common.Node evalForward(final common.DecoratedNode context) {
+        return ((silver.definition.core.NExpr)new silver.definition.core.Papplication(common.Thunk.transformUndecorate(context.childDecoratedLazy(silver.definition.core
+.PapplicationExpr.i_e)), context.childAsIsLazy(silver.definition.core.PapplicationExpr.i__G_2),
+common.Thunk.transformUndecorate(context.childDecoratedLazy(silver.definition.core.PapplicationExpr.i_es)), new
+common.Thunk<Object>(context) { public final Object doEval(final common.DecoratedNode context) { return new
+common.Tsilver:definition:core:Comma_t((new common.StringCatter(",")), (core.NLocation)((core.NLocation)new
+core.Ploc((new common.StringCatter("??")), Integer.valueOf((int)-1), Integer.valueOf((int)-1),
+Integer.valueOf((int)-1), Integer.valueOf((int)-1), Integer.valueOf((int)-1), Integer.valueOf((int)-1)))); } }, new
+common.Thunk<Object>(context) { public final Object doEval(final common.DecoratedNode context) { return
+((silver.definition.core.NAnnoAppExprs)new silver.definition.core.PemptyAnnoAppExprs(((core.NLocation
+((common.Terminal)context.childAsIs(silver.definition.core.PapplicationExpr.i__G_0)).location))); } },
+context.childAsIsLazy(silver.definition.core.PapplicationExpr.i__G_0), new common.Thunk<Object>(context) { public
+final Object doEval(final common.DecoratedNode context) { return ((core.NLocation
+((silver.definition.core.NExpr)context.undecorate()).getAnno_core_location()); } }));
 }
 ```
