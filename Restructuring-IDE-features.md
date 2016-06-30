@@ -375,4 +375,5 @@ throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
     RESULT = new common.Tsilver_definition_concrete_syntax_Association_kwd(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());
 
     return RESULT;     
+}
 ```
