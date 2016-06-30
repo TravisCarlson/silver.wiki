@@ -329,4 +329,50 @@ throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
     return RESULT;
 }
 ```
+## Have every terminal be a subclass of Terminal
+* Start with something like this change to [grammars/silver/definition/concrete_syntax/ast/Syntax.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/definition/concrete_syntax/ast/Syntax.sv) which generates the generated/src/silver/composed/Default/Parser_silver_composed_Default_svParse.java further below.
+* Trim the name from Tsilver_definition_concrete_syntax_Association_kwd to TAssociation_kwd?
+* Where to generate the TAssocation_kwd class as described in [this comment](https://github.com/melt-umn/silver/issues/81#issuecomment-228157722)?
+* How to do something similar in [grammars/silver/translation/java/core/BuiltInFunctions.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/translation/java/core/BuiltInFunctions.sv)?
+```diff
+diff --git a/grammars/silver/definition/concrete_syntax/ast/Syntax.sv b/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
+index 7d5e6ac..714f7c9 100644
+--- a/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
++++ b/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
+@@ -119,8 +119,11 @@ top::SyntaxDcl ::= n::String regex::Regex_R modifiers::SyntaxTerminalModifiers
+ 
+   production pfx :: [String] = searchEnvTree(n, top.prefixesForTerminals);
+ 
++  local attribute copperName::String;
++  copperName = makeCopperName(n);
++
+   top.xmlCopper =
+-    "  <Terminal id=\"" ++ makeCopperName(n) ++ "\">\n" ++
++    "  <Terminal id=\"" ++ copperName ++ "\">\n" ++
+     "    <PP>" ++ n ++ "</PP>\n" ++
+     "    <Regex>" ++ regex.xmlCopper ++ "</Regex>\n" ++ 
+     (if modifiers.opPrecedence.isJust || modifiers.opAssociation.isJust then
+@@ -130,9 +133,9 @@ top::SyntaxDcl ::= n::String regex::Regex_R modifiers::SyntaxTerminalModifiers
+     "      " ++ convertAssocNXML(modifiers.opAssociation) ++ "\n" ++ -- TODO
+     "    </Operator>\n"
+     else "") ++
+-    "    <Type>common.Terminal</Type>\n" ++ 
++    "    <Type>common.T" ++ copperName ++ "</Type>\n" ++ 
+     "    <Code><![CDATA[\n" ++ 
+-    "RESULT = new common.Terminal(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());\n" ++
++    "RESULT = new common.T" ++ copperName ++ "(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());\n" ++
+       modifiers.acode ++
+     "]]></Code>\n" ++ 
+     "    <InClasses>" ++ modifiers.lexerclassesXML ++ "</InClasses>\n" ++ 
+```
 
+```java
+public common.Tsilver_definition_concrete_syntax_Association_kwd runSemanticAction_1(final String lexeme)
+throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
+{
+    common.Tsilver_definition_concrete_syntax_Association_kwd RESULT = null;
+            
+    RESULT = new common.Tsilver_definition_concrete_syntax_Association_kwd(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());
+
+    return RESULT;     
+```
