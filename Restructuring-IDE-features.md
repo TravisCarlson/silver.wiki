@@ -5,6 +5,7 @@
 * [feature/ide](https://github.com/TravisCarlson/silver/tree/feature/ide) branch
 * [1c7b38e](https://github.com/TravisCarlson/silver/commit/1c7b38e5e90dfe34861461107e723f7d73f1635e):  rename TerminalRecord as Terminal
 * [f9fe05a](https://github.com/TravisCarlson/silver/commit/f9fe05ae5c00a3446189d66f7ad1df0abae0bf49): generate subclasses of Terminal
+* [0037268](https://github.com/TravisCarlson/silver/commit/0037268e606a05ff64796ba3c17432e66d10b9bc): remove duplicate T in class name 
 
 # Notes
 ## Terminal Constructors
@@ -421,10 +422,11 @@ final Object doEval(final common.DecoratedNode context) { return ((core.NLocatio
 
 ## Generate subclasses of Terminal
 * [f9fe05a](https://github.com/TravisCarlson/silver/commit/f9fe05ae5c00a3446189d66f7ad1df0abae0bf49): generate subclasses of Terminal
+* [0037268](https://github.com/TravisCarlson/silver/commit/0037268e606a05ff64796ba3c17432e66d10b9bc): remove duplicate T in class name
 ```diff
 diff --git a/grammars/silver/translation/java/core/TerminalDcl.sv b/grammars/silver/translation/java/core/TerminalDcl.sv
 new file mode 100644
-index 0000000..0a55037
+index 0000000..1a55bd6
 --- /dev/null
 +++ b/grammars/silver/translation/java/core/TerminalDcl.sv
 @@ -0,0 +1,30 @@
@@ -448,8 +450,8 @@ index 0000000..0a55037
 +import core.Ploc;
 +import core.Alocation;
 +
-+class T${className} extends common.Terminal {
-+  public T${className}(final String lexeme, final VirtualLocation vl, final int index, final int endIndex) {
++class ${className} extends common.Terminal {
++  public ${className}(final String lexeme, final VirtualLocation vl, final int index, final int endIndex) {
 +    super(lexeme, vl, index, endIndex);
 +  }
 +}
@@ -784,7 +786,7 @@ generated/src/silver/definition/concrete_syntax/ast/env_parser/TMarkingTerm.java
 generated/src/silver/definition/concrete_syntax/ast/env_parser/TOperTerm.java
 ```
 
-* `generated/src/silver/definition/concrete_syntax/ast/env_parser/TOperTerm.java` shown below as a representative example:
+* `generated/src/silver/definition/concrete_syntax/ast/env_parser/TOperTerm.java`:
 ```java
 package silver.definition.concrete_syntax.ast.env_parser;
 
