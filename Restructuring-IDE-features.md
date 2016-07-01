@@ -4,6 +4,7 @@
 # Progress
 * [feature/ide](https://github.com/TravisCarlson/silver/tree/feature/ide) branch
 * [1c7b38e](https://github.com/TravisCarlson/silver/commit/1c7b38e5e90dfe34861461107e723f7d73f1635e):  rename TerminalRecord as Terminal
+* [f9fe05a](https://github.com/TravisCarlson/silver/commit/f9fe05ae5c00a3446189d66f7ad1df0abae0bf49): generate subclasses of Terminal
 
 # Notes
 ## Terminal Constructors
@@ -329,7 +330,7 @@ throws edu.umn.cs.melt.copper.runtime.logging.CopperParserException
     return RESULT;
 }
 ```
-## Have every terminal be a subclass of Terminal
+## Have every terminal be a subclass of Terminal (first attempt)
 * Start with something like this change to [grammars/silver/definition/concrete_syntax/ast/Syntax.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/definition/concrete_syntax/ast/Syntax.sv) which generates the generated/src/silver/composed/Default/Parser_silver_composed_Default_svParse.java further below.
 * Trim the name from Tsilver_definition_concrete_syntax_Association_kwd to TAssociation_kwd?
 * Where to generate the TAssocation_kwd class as described in [this comment](https://github.com/melt-umn/silver/issues/81#issuecomment-228157722)?
@@ -416,3 +417,385 @@ final Object doEval(final common.DecoratedNode context) { return ((core.NLocatio
 ```
 
 * Ted: "[That's more of a step 3 thing.](https://github.com/melt-umn/silver/issues/81#issuecomment-229725562)"
+* Come back to this later ...
+
+## Generate subclasses of Terminal
+* [f9fe05a](https://github.com/TravisCarlson/silver/commit/f9fe05ae5c00a3446189d66f7ad1df0abae0bf49): generate subclasses of Terminal
+```diff
+diff --git a/grammars/silver/translation/java/core/TerminalDcl.sv b/grammars/silver/translation/java/core/TerminalDcl.sv
+new file mode 100644
+index 0000000..0a55037
+--- /dev/null
++++ b/grammars/silver/translation/java/core/TerminalDcl.sv
+@@ -0,0 +1,30 @@
++grammar silver:translation:java:core;
++
++imports silver:definition:concrete_syntax;
++
++aspect production terminalDclDefault
++top::AGDcl ::= t::TerminalKeywordModifier id::Name r::RegExpr
++tm::TerminalModifiers
++{
++  local className :: String = "T" ++ id.name;
++
++
++  top.genFiles := [pair(className ++ ".java",
++s"""
++package ${makeName(top.grammarName)};
++
++import edu.umn.cs.melt.copper.runtime.engines.semantics.VirtualLocation;
++import core.NLocation;
++import core.Ploc;
++import core.Alocation;
++
++class T${className} extends common.Terminal {
++  public T${className}(final String lexeme, final VirtualLocation vl, final int index, final int endIndex) {
++    super(lexeme, vl, index, endIndex);
++  }
++}
++
++""")];
++
++}
++
+diff --git a/runtime/java/src/common/Terminal.java b/runtime/java/src/common/Terminal.java
+index a85ee7b..d55cfdd 100644
+--- a/runtime/java/src/common/Terminal.java
++++ b/runtime/java/src/common/Terminal.java
+@@ -10,7 +10,7 @@ import core.Alocation;
+  *
+  * @author tedinski
+  */
+-public final class Terminal {
++public class Terminal {
+        final public StringCatter lexeme;
+        final public NLocation location;
+```
+* This generates the following files:
+```
+generated/src/silver/translation/java/core/Init.java
+generated/src/silver/extension/patternmatching/TOpt_Vbar_t.java
+generated/src/silver/extension/patternmatching/TCase_kwd.java
+generated/src/silver/extension/patternmatching/TArrow_kwd.java
+generated/src/silver/extension/patternmatching/TOf_kwd.java
+generated/src/silver/extension/patternmatching/TVbar_kwd.java
+generated/src/silver/extension/treegen/TDerive_t.java
+generated/src/silver/extension/treegen/TEq_t.java
+generated/src/silver/extension/treegen/TArbitrary_t.java
+generated/src/silver/extension/treegen/TTestFor_T.java
+generated/src/silver/extension/deprecation/TBuild_kwd.java
+generated/src/silver/extension/deprecation/TFunction_tkwd.java
+generated/src/silver/extension/deprecation/TIdTick_t.java
+generated/src/silver/extension/deprecation/TProduction_tkwd.java
+generated/src/silver/extension/deprecation/TIdTickTick_t.java
+generated/src/silver/extension/deprecation/TDeprecated_kwd.java
+generated/src/silver/extension/templating/TSLPPTemplate_kwd.java
+generated/src/silver/extension/templating/syntax/TQuoteWater.java
+generated/src/silver/extension/templating/syntax/TOpenEscape.java
+generated/src/silver/extension/templating/syntax/TLiteralTab.java
+generated/src/silver/extension/templating/syntax/TLiteralNewline.java
+generated/src/silver/extension/templating/syntax/TSingleLineQuoteWater.java
+generated/src/silver/extension/templating/syntax/TLiteralBackslash.java
+generated/src/silver/extension/templating/syntax/TLiteralQuote.java
+generated/src/silver/extension/templating/syntax/TTripleQuote.java
+generated/src/silver/extension/templating/syntax/TDoubleDollar.java
+generated/src/silver/extension/templating/TPPTemplate_kwd.java
+generated/src/silver/extension/templating/TSLTemplate_kwd.java
+generated/src/silver/extension/templating/TTemplate_kwd.java
+generated/src/silver/extension/list/TRSqr_t.java
+generated/src/silver/extension/list/TLSqr_t.java
+generated/src/silver/extension/convenience/TProductions_kwd.java
+generated/src/silver/extension/convenience/TChildren_kwd.java
+generated/src/silver/extension/convenience/TProdVBar.java
+generated/src/silver/extension/easyterminal/TTerminal_t.java
+generated/src/silver/extension/doc/core/TCommentOpenSquare_t.java
+generated/src/silver/extension/doc/core/TCommentText_t.java
+generated/src/silver/extension/doc/core/TConfigHeader_t.java
+generated/src/silver/extension/doc/core/TConfigOpen_t.java
+generated/src/silver/extension/doc/core/TConfigNoDoc_t.java
+generated/src/silver/extension/doc/core/TCommentLink_t.java
+generated/src/silver/extension/doc/core/TNoDclComment_t.java
+generated/src/silver/extension/doc/core/TClose_t.java
+generated/src/silver/extension/doc/core/TCommentCloseSquare_t.java
+generated/src/silver/extension/doc/core/TCommentId_t.java
+generated/src/silver/extension/doc/core/TCommentOpen_t.java
+generated/src/silver/extension/doc/core/TConfigValue_t.java
+generated/src/silver/extension/doc/core/TConfigSplitFiles_t.java
+generated/src/silver/extension/testing/TEqualityTest_t.java
+generated/src/silver/extension/testing/TMakeTestSuite_t.java
+generated/src/silver/extension/testing/TWrongCode_kwd.java
+generated/src/silver/extension/testing/TMainTestSuite_t.java
+generated/src/silver/extension/testing/TWrongFlowCode_kwd.java
+generated/src/silver/extension/monad/TDo_kwd.java
+generated/src/silver/extension/monad/TNoElse_t.java
+generated/src/silver/extension/monad/TLArrow_t.java
+generated/src/silver/extension/monad/TSequence_t.java
+generated/src/silver/extension/monad/TBind_kwd.java
+generated/src/silver/extension/functorattrib/TPropagate_kwd.java
+generated/src/silver/extension/functorattrib/TFunctor_kwd.java
+generated/src/silver/modification/copper/TLexer_kwd.java
+generated/src/silver/modification/copper/TLayout_kwd.java
+generated/src/silver/modification/copper/TClass_kwd.java
+generated/src/silver/modification/copper/TPrint_kwd.java
+generated/src/silver/modification/copper/TParser_kwd.java
+generated/src/silver/modification/copper/TDisambiguation_kwd.java
+generated/src/silver/modification/copper/env_parser/TParseAttrTerm.java
+generated/src/silver/modification/copper/env_parser/TLexerClassTerm.java
+generated/src/silver/modification/copper/env_parser/TPrefixSeperatorTerm.java
+generated/src/silver/modification/copper/TAction_kwd.java
+generated/src/silver/modification/copper/TOver_t.java
+generated/src/silver/modification/copper/TPrefix_t.java
+generated/src/silver/modification/copper/TPrefer_t.java
+generated/src/silver/modification/copper/TSeparator_kwd.java
+generated/src/silver/modification/copper/TDominates_t.java
+generated/src/silver/modification/copper/TPluck_kwd.java
+generated/src/silver/modification/copper/TPushToken_kwd.java
+generated/src/silver/modification/copper/TClasses_kwd.java
+generated/src/silver/modification/copper/TSubmits_t.java
+generated/src/silver/modification/ffi/TFFI_kwd.java
+generated/src/silver/modification/ffi/env_parser/TFTTerm.java
+generated/src/silver/modification/typedecl/env_parser/TTypeTerm.java
+generated/src/silver/modification/typedecl/TType_t.java
+generated/src/silver/modification/defaultattr/TDefault_kwd.java
+generated/src/silver/modification/collection/TContains_t.java
+generated/src/silver/modification/collection/env_parser/TInhColTerm.java
+generated/src/silver/modification/collection/env_parser/TPlusPlusLst.java
+generated/src/silver/modification/collection/env_parser/TLocColTerm.java
+generated/src/silver/modification/collection/env_parser/TBOrTerm.java
+generated/src/silver/modification/collection/env_parser/TPlusPlusStr.java
+generated/src/silver/modification/collection/env_parser/TSynColTerm.java
+generated/src/silver/modification/collection/env_parser/TPAndTerm.java
+generated/src/silver/modification/collection/TBaseContains_t.java
+generated/src/silver/modification/autocopyattr/env_parser/TAutoCopyTerm.java
+generated/src/silver/modification/autocopyattr/TAutoCopy_kwd.java
+generated/src/silver/modification/impide/TImpIde_PropType_path_t.java
+generated/src/silver/modification/impide/TImpIde_t.java
+generated/src/silver/modification/impide/TImpIde_Wizard_NewFile.java
+generated/src/silver/modification/impide/TImpIde_PropType_url_t.java
+generated/src/silver/modification/impide/TImpIde_ProdInfo_Version_t.java
+generated/src/silver/modification/impide/TImpIde_OptFunc_Folder.java
+generated/src/silver/modification/impide/TImpIde_OptFunc_PostBuilder.java
+generated/src/silver/modification/impide/TBold_kwd.java
+generated/src/silver/modification/impide/TColor_kwd.java
+generated/src/silver/modification/impide/TImpIde_PropOption_Display_t.java
+generated/src/silver/modification/impide/TImpIde_PropType_integer_t.java
+generated/src/silver/modification/impide/TImpIde_ProdInfo_Name_t.java
+generated/src/silver/modification/impide/TImpIde_Wizard_StubGen.java
+generated/src/silver/modification/impide/env_parser/TFontTerm.java
+generated/src/silver/modification/impide/TImpIde_OptFunc_Exporter.java
+generated/src/silver/modification/impide/TImpIde_OptFunc_Builder.java
+generated/src/silver/modification/impide/TFont_kwd.java
+generated/src/silver/modification/impide/TImpIde_PropOption_Required_t.java
+generated/src/silver/modification/impide/TImpIde_Wizard.java
+generated/src/silver/modification/impide/TImpIde_PropOption_Default_t.java
+generated/src/silver/modification/impide/TItalic_kwd.java
+generated/src/silver/modification/impide/TImpIde_OptFunc_Property.java
+generated/src/silver/modification/impide/TImpIde_IdeResource.java
+generated/src/silver/modification/impide/TImpIde_PropType_string_t.java
+generated/src/silver/modification/impide/TImpFont_t.java
+generated/src/silver/modification/let_fix/TEnd_kwd.java
+generated/src/silver/modification/let_fix/TIn_kwd.java
+generated/src/silver/modification/let_fix/TLet_kwd.java
+generated/src/silver/modification/primitivepattern/TMatch_kwd.java
+generated/src/silver/modification/copper_mda/TCopperMDA.java
+generated/src/silver/modification/lambda_fn/TArrow_t.java
+generated/src/silver/modification/lambda_fn/TLambda_kwd.java
+generated/src/silver/definition/regex/TKleene_t.java
+generated/src/silver/definition/regex/TPlus_t.java
+generated/src/silver/definition/regex/TRegexLBrack_t.java
+generated/src/silver/definition/regex/TRegexWildcard_t.java
+generated/src/silver/definition/regex/TOptional_t.java
+generated/src/silver/definition/regex/TRegexNot_t.java
+generated/src/silver/definition/regex/TRegexLParen_t.java
+generated/src/silver/definition/regex/TRegexRBrack_t.java
+generated/src/silver/definition/regex/TEscapedChar_t.java
+generated/src/silver/definition/regex/TChoice_t.java
+generated/src/silver/definition/regex/TRange_t.java
+generated/src/silver/definition/regex/TRegexChar_t.java
+generated/src/silver/definition/regex/TRegexRParen_t.java
+generated/src/silver/definition/env/env_parser/TAllDepsTerm.java
+generated/src/silver/definition/env/env_parser/TIntegerTerm.java
+generated/src/silver/definition/env/env_parser/TComma_t.java
+generated/src/silver/definition/env/env_parser/TCondBuildTerm.java
+generated/src/silver/definition/env/env_parser/TExportedGrammarsTerm.java
+generated/src/silver/definition/env/env_parser/TModuleNamesTerm.java
+generated/src/silver/definition/env/env_parser/TLB_t.java
+generated/src/silver/definition/env/env_parser/TId_t.java
+generated/src/silver/definition/env/env_parser/TFloatTerm.java
+generated/src/silver/definition/env/env_parser/TDefsTerm.java
+generated/src/silver/definition/env/env_parser/TAnno_t.java
+generated/src/silver/definition/env/env_parser/TEscapedStringTerm.java
+generated/src/silver/definition/env/env_parser/TTerminalTerm.java
+generated/src/silver/definition/env/env_parser/TDefaultTerm.java
+generated/src/silver/definition/env/env_parser/TSemi.java
+generated/src/silver/definition/env/env_parser/TDeclaredNameTerm.java
+generated/src/silver/definition/env/env_parser/TRB_t.java
+generated/src/silver/definition/env/env_parser/TOptionalGrammarsTerm.java
+generated/src/silver/definition/env/env_parser/TT_t.java
+generated/src/silver/definition/env/env_parser/TEq.java
+generated/src/silver/definition/env/env_parser/TFunctionTerm.java
+generated/src/silver/definition/env/env_parser/TGrammarSourceTerm.java
+generated/src/silver/definition/env/env_parser/TSignatureElementTerm.java
+generated/src/silver/definition/env/env_parser/TWS.java
+generated/src/silver/definition/env/env_parser/TSynthesizedTerm.java
+generated/src/silver/definition/env/env_parser/TITyVar.java
+generated/src/silver/definition/env/env_parser/TProductionTerm.java
+generated/src/silver/definition/env/env_parser/TIOTerm.java
+generated/src/silver/definition/env/env_parser/TGlobTerm.java
+generated/src/silver/definition/env/env_parser/TAnnoAt_t.java
+generated/src/silver/definition/env/env_parser/TStringTerm.java
+generated/src/silver/definition/env/env_parser/TBooleanTerm.java
+generated/src/silver/definition/env/env_parser/TLParent_t.java
+generated/src/silver/definition/env/env_parser/TProdAttrTerm.java
+generated/src/silver/definition/env/env_parser/TNonterminalTerm.java
+generated/src/silver/definition/env/env_parser/TRegExprDelim.java
+generated/src/silver/definition/env/env_parser/TRParent_t.java
+generated/src/silver/definition/env/env_parser/TGrammarTimeTerm.java
+generated/src/silver/definition/env/env_parser/TForwardTerm.java
+generated/src/silver/definition/env/env_parser/TLocalTerm.java
+generated/src/silver/definition/env/env_parser/TInheritedTerm.java
+generated/src/silver/definition/env/env_parser/TOccursTerm.java
+generated/src/silver/definition/env/env_parser/TDecoratedTerm.java
+generated/src/silver/definition/env/env_parser/TF_t.java
+generated/src/silver/definition/env/env_parser/TSigturnstile.java
+generated/src/silver/definition/env/env_parser/TNum_t.java
+generated/src/silver/definition/env/env_parser/TSignatureTerm.java
+generated/src/silver/definition/type/syntax/TString_tkwd.java
+generated/src/silver/definition/type/syntax/TInteger_tkwd.java
+generated/src/silver/definition/type/syntax/TFloat_tkwd.java
+generated/src/silver/definition/type/syntax/TBoolean_tkwd.java
+generated/src/silver/definition/type/syntax/TDecorated_tkwd.java
+generated/src/silver/definition/core/TGlobal_kwd.java
+generated/src/silver/definition/core/TPlus_t.java
+generated/src/silver/definition/core/TTerminal_kwd.java
+generated/src/silver/definition/core/TIdLower_t.java
+generated/src/silver/definition/core/TComma_t.java
+generated/src/silver/definition/core/TWith_kwd.java
+generated/src/silver/definition/core/TClosed_kwd.java
+generated/src/silver/definition/core/TInherited_kwd.java
+generated/src/silver/definition/core/TConcrete_kwd.java
+generated/src/silver/definition/core/TElse_kwd.java
+generated/src/silver/definition/core/TAnd_t.java
+generated/src/silver/definition/core/TFloat_t.java
+generated/src/silver/definition/core/TToInt_kwd.java
+generated/src/silver/definition/core/TMultiply_t.java
+generated/src/silver/definition/core/TAspect_kwd.java
+generated/src/silver/definition/core/TDecorate_kwd.java
+generated/src/silver/definition/core/TThen_kwd.java
+generated/src/silver/definition/core/TDivide_t.java
+generated/src/silver/definition/core/TForward_kwd.java
+generated/src/silver/definition/core/TCCEQ_t.java
+generated/src/silver/definition/core/TAbstract_kwd.java
+generated/src/silver/definition/core/TSemi_t.java
+generated/src/silver/definition/core/TGTEQ_t.java
+generated/src/silver/definition/core/TForwards_kwd.java
+generated/src/silver/definition/core/TAttribute_kwd.java
+generated/src/silver/definition/core/TReturn_kwd.java
+generated/src/silver/definition/core/TLocal_kwd.java
+generated/src/silver/definition/core/TTo_kwd.java
+generated/src/silver/definition/core/THiding_kwd.java
+generated/src/silver/definition/core/TTrue_kwd.java
+generated/src/silver/definition/core/TGT_t.java
+generated/src/silver/definition/core/TDot_t.java
+generated/src/silver/definition/core/TRParen_t.java
+generated/src/silver/definition/core/TLCurly_t.java
+generated/src/silver/definition/core/TImport_kwd.java
+generated/src/silver/definition/core/TToString_kwd.java
+generated/src/silver/definition/core/TNot_t.java
+generated/src/silver/definition/core/TMinus_t.java
+generated/src/silver/definition/core/TAs_kwd.java
+generated/src/silver/definition/core/TString_t.java
+generated/src/silver/definition/core/TIdUpper_t.java
+generated/src/silver/definition/core/TComments.java
+generated/src/silver/definition/core/TAnnotation_kwd.java
+generated/src/silver/definition/core/TColonColon_t.java
+generated/src/silver/definition/core/TOccurs_kwd.java
+generated/src/silver/definition/core/TImports_kwd.java
+generated/src/silver/definition/core/TFalse_kwd.java
+generated/src/silver/definition/core/TOr_t.java
+generated/src/silver/definition/core/TUnderScore_t.java
+generated/src/silver/definition/core/TExports_kwd.java
+generated/src/silver/definition/core/TInt_t.java
+generated/src/silver/definition/core/TIf_kwd.java
+generated/src/silver/definition/core/TModulus_t.java
+generated/src/silver/definition/core/TOn_kwd.java
+generated/src/silver/definition/core/TNonTerminal_kwd.java
+generated/src/silver/definition/core/TLTEQ_t.java
+generated/src/silver/definition/core/TRCurly_t.java
+generated/src/silver/definition/core/TLT_t.java
+generated/src/silver/definition/core/TForwarding_kwd.java
+generated/src/silver/definition/core/TLength_kwd.java
+generated/src/silver/definition/core/TWhiteSpace.java
+generated/src/silver/definition/core/TProduction_kwd.java
+generated/src/silver/definition/core/TLParen_t.java
+generated/src/silver/definition/core/TColon_t.java
+generated/src/silver/definition/core/TSynthesized_kwd.java
+generated/src/silver/definition/core/TGrammar_kwd.java
+generated/src/silver/definition/core/TOptional_kwd.java
+generated/src/silver/definition/core/TEQEQ_t.java
+generated/src/silver/definition/core/TNEQ_t.java
+generated/src/silver/definition/core/TEqual_t.java
+generated/src/silver/definition/core/TPlusPlus_t.java
+generated/src/silver/definition/core/TOnly_kwd.java
+generated/src/silver/definition/core/TFunction_kwd.java
+generated/src/silver/definition/core/TNew_kwd.java
+generated/src/silver/definition/core/TBlockComments.java
+generated/src/silver/definition/core/TToFloat_kwd.java
+generated/src/silver/definition/flow/env_parser/TAnonVTerm.java
+generated/src/silver/definition/flow/env_parser/TNtRefDefTerm.java
+generated/src/silver/definition/flow/env_parser/TLhsSynVTerm.java
+generated/src/silver/definition/flow/env_parser/TExtraTerm.java
+generated/src/silver/definition/flow/env_parser/TFlowTerm.java
+generated/src/silver/definition/flow/env_parser/TAnonEqVTerm.java
+generated/src/silver/definition/flow/env_parser/TFwdInhTerm.java
+generated/src/silver/definition/flow/env_parser/TAnonTerm.java
+generated/src/silver/definition/flow/env_parser/TNonHostSynTerm.java
+generated/src/silver/definition/flow/env_parser/TRhsVTerm.java
+generated/src/silver/definition/flow/env_parser/TAnonInhTerm.java
+generated/src/silver/definition/flow/env_parser/TLocalEqVTerm.java
+generated/src/silver/definition/flow/env_parser/TLhsInhVTerm.java
+generated/src/silver/definition/flow/env_parser/TLocalVTerm.java
+generated/src/silver/definition/flow/env_parser/TImplicitFwdAffectsTerm.java
+generated/src/silver/definition/flow/env_parser/TDefTerm.java
+generated/src/silver/definition/flow/env_parser/TLocalTerm.java
+generated/src/silver/definition/flow/env_parser/TLocalInhTerm.java
+generated/src/silver/definition/concrete_syntax/TMarking_kwd.java
+generated/src/silver/definition/concrete_syntax/TAssociation_kwd.java
+generated/src/silver/definition/concrete_syntax/TRight_kwd.java
+generated/src/silver/definition/concrete_syntax/TOperator_kwd.java
+generated/src/silver/definition/concrete_syntax/TIgnore_kwd.java
+generated/src/silver/definition/concrete_syntax/TPrecedence_kwd.java
+generated/src/silver/definition/concrete_syntax/TLeft_kwd.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TClassesTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TSyntaxTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TAssocTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TDomTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TSubTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TParserTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TParAttr.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TPrecTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TParsersTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TIgnoreTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TAcodeTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TDisTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TLClassTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TLayoutTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TMarkingTerm.java
+generated/src/silver/definition/concrete_syntax/ast/env_parser/TOperTerm.java
+```
+
+* `generated/src/silver/definition/concrete_syntax/ast/env_parser/TOperTerm.java` shown below as a representative example:
+```java
+package silver.definition.concrete_syntax.ast.env_parser;
+
+import edu.umn.cs.melt.copper.runtime.engines.semantics.VirtualLocation;
+import core.NLocation;
+import core.Ploc;
+import core.Alocation;
+
+class TOperTerm extends common.Terminal {
+  public TOperTerm(final String lexeme, final VirtualLocation vl, final int index, final int endIndex) {
+    super(lexeme, vl, index, endIndex);
+  }
+}
+````
