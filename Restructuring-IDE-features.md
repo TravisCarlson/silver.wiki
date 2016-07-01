@@ -414,3 +414,5 @@ final Object doEval(final common.DecoratedNode context) { return ((core.NLocatio
 ((silver.definition.core.NExpr)context.undecorate()).getAnno_core_location()); } }));
 }
 ```
+
+* Ted: "[That's more of a step 3 thing.](https://github.com/melt-umn/silver/issues/81#issuecomment-229725562)"
