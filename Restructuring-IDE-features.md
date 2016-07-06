@@ -863,3 +863,34 @@ return new silver.definition.core.TFunction_kwd((new common.StringCatter("functi
 ...
 return new Int_t((new common.StringCatter("10")), (core.NLocation)((core.NLocation)new core.Ploc((new common.StringCatter("??")), Integer.valueOf((int)-1), Integer.valueOf((int)-1), Integer.valueOf((int)-1), Integer.valueOf((int)-1), Integer.valueOf((int)-1), Integer.valueOf((int)-1))));
 ```
+
+* Replace common.Terminal with the new subterminal in [grammars/silver/translation/java/type/TypeExp.sv](https://github.com/TravisCarlson/silver/blob/feature/ide/grammars/silver/translation/java/type/TypeExp.sv)
+```diff
+diff --git a/grammars/silver/translation/java/type/TypeExp.sv b/grammars/silver/translation/java/type/TypeExp.sv
+index a4cd982..1a8f289 100644
+--- a/grammars/silver/translation/java/type/TypeExp.sv
++++ b/grammars/silver/translation/java/type/TypeExp.sv
+@@ -1,7 +1,7 @@
+ grammar silver:translation:java:type;
+ 
+ import silver:definition:type;
+-import silver:translation:java:core only makeNTClassName;
++import silver:translation:java:core only makeNTClassName, makeTerminalName;
+ 
+ -- The Java type corresponding to the Silver Type
+ synthesized attribute transType :: String;
+@@ -66,8 +66,8 @@ top::TypeExp ::= fn::String params::[TypeExp]
+ aspect production terminalTypeExp
+ top::TypeExp ::= fn::String
+ {
+-  top.transType = "common.Terminal";
+-  top.transClassType = "common.Terminal";
++  top.transType = makeTerminalName(fn);
++  top.transClassType = makeTerminalName(fn);
+ }
+```
+
+* Casting problems, will need to look more closely later.
+```
+(silver.definition.core.PnameIdLower in PnameIdLower.java:35): common.Terminal cannot be cast to silver.definition.core.TIdLower_t
+```
