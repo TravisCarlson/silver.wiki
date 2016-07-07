@@ -8,6 +8,7 @@
 * [0037268](https://github.com/TravisCarlson/silver/commit/0037268e606a05ff64796ba3c17432e66d10b9bc): remove duplicate T in class name 
 * [347d85c](https://github.com/TravisCarlson/silver/commit/347d85ce52c801c2011903bc45d13083ecfa38ca): make Terminal subclasses public
 * [c8b3369](https://github.com/TravisCarlson/silver/commit/c8b3369d8da7542af95ec5fbad8c8a5a91362fb0): change terminalConstructor types to be more specific
+* [0e5f29b](https://github.com/TravisCarlson/silver/commit/0e5f29b0bdd6a6d0e83279e9f59648bccbfb96ff): replace remaining Terminals with subclasses 
 
 # Notes
 ## Terminal Constructors
@@ -930,4 +931,57 @@ index 5960260..bc6c824 100644
  function makeParserName
  String ::= s::String
  {
+```
+
+* [0e5f29b](https://github.com/TravisCarlson/silver/commit/0e5f29b0bdd6a6d0e83279e9f59648bccbfb96ff): replace remaining Terminals with subclasses 
+
+```diff
+diff --git a/grammars/silver/definition/concrete_syntax/ast/Syntax.sv b/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
+index 7d5e6ac..f1ba3a3 100644
+--- a/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
++++ b/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
+@@ -1,5 +1,7 @@
+ grammar silver:definition:concrete_syntax:ast;
+ 
++imports silver:translation:java:core only makeTerminalName;
++
+ -- For looking syntax elements up by name.
+ synthesized attribute cstDcls :: [Pair<String Decorated SyntaxDcl>];
+ autocopy attribute cstEnv :: EnvTree<Decorated SyntaxDcl>;
+@@ -130,9 +132,9 @@ top::SyntaxDcl ::= n::String regex::Regex_R modifiers::SyntaxTerminalModifiers
+     "      " ++ convertAssocNXML(modifiers.opAssociation) ++ "\n" ++ -- TODO
+     "    </Operator>\n"
+     else "") ++
+-    "    <Type>common.Terminal</Type>\n" ++ 
++    "    <Type>" ++ makeTerminalName(n) ++ "</Type>\n" ++
+     "    <Code><![CDATA[\n" ++ 
+-    "RESULT = new common.Terminal(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());\n" ++
++    "RESULT = new " ++ makeTerminalName(n) ++ "(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());\n" ++
+       modifiers.acode ++
+     "]]></Code>\n" ++ 
+     "    <InClasses>" ++ modifiers.lexerclassesXML ++ "</InClasses>\n" ++ 
+diff --git a/grammars/silver/translation/java/type/TypeExp.sv b/grammars/silver/translation/java/type/TypeExp.sv
+index a4cd982..1a8f289 100644
+--- a/grammars/silver/translation/java/type/TypeExp.sv
++++ b/grammars/silver/translation/java/type/TypeExp.sv
+@@ -1,7 +1,7 @@
+ grammar silver:translation:java:type;
+ 
+ import silver:definition:type;
+-import silver:translation:java:core only makeNTClassName;
++import silver:translation:java:core only makeNTClassName, makeTerminalName;
+ 
+ -- The Java type corresponding to the Silver Type
+ synthesized attribute transType :: String;
+@@ -66,8 +66,8 @@ top::TypeExp ::= fn::String params::[TypeExp]
+ aspect production terminalTypeExp
+ top::TypeExp ::= fn::String
+ {
+-  top.transType = "common.Terminal";
+-  top.transClassType = "common.Terminal";
++  top.transType = makeTerminalName(fn);
++  top.transClassType = makeTerminalName(fn);
+ }
+ 
+ aspect production decoratedTypeExp
 ```
