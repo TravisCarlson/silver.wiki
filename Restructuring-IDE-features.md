@@ -7,6 +7,7 @@
 * [f9fe05a](https://github.com/TravisCarlson/silver/commit/f9fe05ae5c00a3446189d66f7ad1df0abae0bf49): generate subclasses of Terminal
 * [0037268](https://github.com/TravisCarlson/silver/commit/0037268e606a05ff64796ba3c17432e66d10b9bc): remove duplicate T in class name 
 * [347d85c](https://github.com/TravisCarlson/silver/commit/347d85ce52c801c2011903bc45d13083ecfa38ca): make Terminal subclasses public
+* [c8b3369](https://github.com/TravisCarlson/silver/commit/c8b3369d8da7542af95ec5fbad8c8a5a91362fb0): change terminalConstructor types to be more specific
 
 # Notes
 ## Terminal Constructors
@@ -893,4 +894,40 @@ index a4cd982..1a8f289 100644
 * Casting problems, will need to look more closely later.
 ```
 (silver.definition.core.PnameIdLower in PnameIdLower.java:35): common.Terminal cannot be cast to silver.definition.core.TIdLower_t
+```
+
+* Ted: [`t.typerep.typeName`](https://github.com/melt-umn/silver/issues/81#issuecomment-230911102)
+
+* [c8b3369](https://github.com/TravisCarlson/silver/commit/c8b3369d8da7542af95ec5fbad8c8a5a91362fb0): change terminalConstructor types to be more specific
+```diff
+diff --git a/grammars/silver/translation/java/core/BuiltInFunctions.sv b/grammars/silver/translation/java/core/BuiltInFunctions.sv
+index 05c0cd1..f1409a0 100644
+--- a/grammars/silver/translation/java/core/BuiltInFunctions.sv
++++ b/grammars/silver/translation/java/core/BuiltInFunctions.sv
+@@ -58,7 +58,7 @@ top::Expr ::= 'new' '(' e::Expr ')'
+ aspect production terminalConstructor
+ top::Expr ::= 'terminal' '(' t::Type ',' es::Expr ',' el::Expr ')'
+ {
+-  top.translation = "new common.Terminal(" ++ es.translation ++ ", (core.NLocation)" ++ el.translation ++ ")";
++  top.translation = "new " ++ makeTerminalName(t.typerep.typeName) ++ "(" ++ es.translation ++ ", (core.NLocation)" ++ el.translation ++ ")";
+ 
+   top.lazyTranslation = wrapThunk(top.translation, top.blockContext.lazyApplication);
+ }
+diff --git a/grammars/silver/translation/java/core/Project.sv b/grammars/silver/translation/java/core/Project.sv
+index 5960260..bc6c824 100644
+--- a/grammars/silver/translation/java/core/Project.sv
++++ b/grammars/silver/translation/java/core/Project.sv
+@@ -40,6 +40,12 @@ String ::= s::String
+   return substituteLast(".", ".A", makeName(s));
+ }
+ 
++function makeTerminalName
++String ::= s::String
++{
++  return substituteLast(".", ".T", makeName(s));
++}
++
+ function makeParserName
+ String ::= s::String
+ {
 ```
