@@ -30,3 +30,6 @@ Caused by: java.lang.ClassNotFoundException: common.TerminalRecord
 
 ### Solution
 * To remove the old generated files, run silver's `./deep-clean -delete all` with given arguments.
+
+## Finding attributes belonging to nonterminals
+* See [this comment](https://github.com/melt-umn/silver/issues/81#issuecomment-231129030)
