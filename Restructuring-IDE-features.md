@@ -8,7 +8,8 @@
 * [0037268](https://github.com/TravisCarlson/silver/commit/0037268e606a05ff64796ba3c17432e66d10b9bc): remove duplicate T in class name 
 * [347d85c](https://github.com/TravisCarlson/silver/commit/347d85ce52c801c2011903bc45d13083ecfa38ca): make Terminal subclasses public
 * [c8b3369](https://github.com/TravisCarlson/silver/commit/c8b3369d8da7542af95ec5fbad8c8a5a91362fb0): change terminalConstructor types to be more specific
-* [0e5f29b](https://github.com/TravisCarlson/silver/commit/0e5f29b0bdd6a6d0e83279e9f59648bccbfb96ff): replace remaining Terminals with subclasses 
+* [0e5f29b](https://github.com/TravisCarlson/silver/commit/0e5f29b0bdd6a6d0e83279e9f59648bccbfb96ff): replace remaining Terminals with subclasses
+* [0c1468a](https://github.com/TravisCarlson/silver/commit/0c1468a912c4757ab80270fc1e79ea74786937c4): add abstract methods to Terminal 
 
 # Notes
 ## Terminal Constructors
@@ -985,3 +986,6 @@ index a4cd982..1a8f289 100644
  
  aspect production decoratedTypeExp
 ```
+
+## Add new methods to get the name and lexer classes
+* [0c1468a](https://github.com/TravisCarlson/silver/commit/0c1468a912c4757ab80270fc1e79ea74786937c4): add abstract methods to Terminal 
