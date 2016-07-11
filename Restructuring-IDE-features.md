@@ -991,3 +991,112 @@ index a4cd982..1a8f289 100644
 ## Add new methods to get the name and lexer classes
 * [0c1468a](https://github.com/TravisCarlson/silver/commit/0c1468a912c4757ab80270fc1e79ea74786937c4): add abstract methods to Terminal 
 * [4852d04](https://github.com/TravisCarlson/silver/commit/4852d0427231187b2c5e3daa0e59bae4f8083929): implement getLexerClasses()
+
+## Modify the normal parsers to also build a list of tokens.
+* To build a list of tokens, add a call to `addToken()` in `grammars/silver/definition/concrete_syntax/ast/Syntax.sv`.
+
+```diff
+--- a/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
++++ b/grammars/silver/definition/concrete_syntax/ast/Syntax.sv
+@@ -135,6 +135,7 @@ top::SyntaxDcl ::= n::String regex::Regex_R modifiers::SyntaxTerminalModifiers
+     "    <Type>" ++ makeTerminalName(n) ++ "</Type>\n" ++
+     "    <Code><![CDATA[\n" ++ 
+     "RESULT = new " ++ makeTerminalName(n) ++ "(lexeme,virtualLocation,(int)getStartRealLocation().getPos(),(int)getEndRealLocation().getPos());\n" ++
++    "  addToken(_terminal, (int)getStartRealLocation().getPos(), (int)getEndRealLocation().getPos());\n" ++
+       modifiers.acode ++
+     "]]></Code>\n" ++ 
+     "    <InClasses>" ++ modifiers.lexerclassesXML ++ "</InClasses>\n" ++ 
+```
+
+* Define `addToken()` in `grammars/silver/definition/concrete_syntax/ast/CstAst.sv`. The `getParseTreeCode()` function will be similar (identical?) to the one in `grammars/silver/modification/impide/cstast/CstAst.sv`.
+
+* Call `getParseTreeCode()` within a `<ClassAuxiliaryCode>` tag in `top.xmlCopper`. What `tokenClassifierClass` string will be passed in? The `impide` code uses `top.jPkgName` and `top.jParserName` attributes. Will these need to be added?
+
+* Add `reset()` within `<ParserInitCode>` and various imports to `<Preamble>`.
+
+```diff
+--- a/grammars/silver/definition/concrete_syntax/ast/CstAst.sv
++++ b/grammars/silver/definition/concrete_syntax/ast/CstAst.sv
+@@ -4,7 +4,7 @@ imports silver:definition:regex;
+ imports silver:definition:type;
+ imports silver:definition:env;
+ 
+-imports silver:translation:java:core only makeIdName, makeClassName, makeNTClassName;
++imports silver:translation:java:core only makeName, makeIdName, makeClassName, makeNTClassName;
+ imports silver:translation:java:type only transType;
+ 
+ {--
+@@ -61,6 +61,12 @@ s"""    <StartLayout>${univLayout}</StartLayout>
+ --"    <ClassName>SingleParser</ClassName>\n" ++
+ -- This stuff gets dumped onto the outer class:
+ --"    <ClassAuxiliaryCode><Code><![CDATA[  ]]></Code></ClassAuxiliaryCode>\n" ++
++
++-- FIXME: wrong argument to getParseTreeCode()
++s"""    <ClassAuxiliaryCode><Code><![CDATA[
++          ${getParseTreeCode(makeName(parsername) ++ "_TokenClassifier")}
++        ]]></Code></ClassAuxiliaryCode>
++""" ++
+ -- If not otherwise specified. We always specify.
+ --"    <DefaultProductionCode><Code><![CDATA[  ]]></Code></DefaultProductionCode>\n" ++
+ -- If not otherwise specified. We should do this, maybe...
+@@ -73,6 +79,25 @@ s"""    <StartLayout>${univLayout}</StartLayout>
+ --"    <Preamble><Code><![CDATA[  ]]></Code></Preamble>\n" ++
+ -- This stuff gets dumped onto the semantic action container class:
+ --"    <SemanticActionAuxiliaryCode><Code><![CDATA[  ]]></Code></SemanticActionAuxiliaryCode>\n" ++
++
++s"""    <ParserInitCode>
++      <Code><![CDATA[
++        reset();
++      ]]></Code>
++    </ParserInitCode>
++    <Preamble>
++<Code><![CDATA[
++import java.util.ArrayList;
++import java.util.Iterator;
++import java.util.List;
++import java.util.HashMap;
++import java.util.Map;
++import edu.umn.cs.melt.copper.runtime.engines.single.scanner.SingleDFAMatchData;
++import edu.umn.cs.melt.copper.*;
++]]></Code>
++    </Preamble>
++""" ++
++
+ s"""  </Parser>
+ 
+   <Grammar id="${s2.containingGrammar}">
+@@ -108,3 +133,36 @@ String ::= str::String
+   return makeIdName(str);
+ }
+ 
++function getParseTreeCode
++String ::= tokenClassifierClass::String
++{
++return
++s"""protected List<CopperToken> tokenList = null;
++
++  private void addToken(SingleDFAMatchData _terminal, int start, int end){
++    if(start == end) return;
++    CopperToken t = new CopperToken(getKind(_terminal), start, end);
++    tokenList.add(t);
++  }
++
++
++  /**
++   * Called at start of parsing
++  */
++  public void reset(){
++      tokenList = new ArrayList<CopperToken>();
++  }
++
++  public List<CopperToken> getTokens() {
++    return tokenList; // The way we reset this iterator when parsing again is to create a new list, so this is defacto immutable
++  }
++
++  protected int getKind(SingleDFAMatchData scanResult){
++    String term = getSymbolNames()[scanResult.firstTerm];
++    return ${tokenClassifierClass}.getKind(term);
++  }
++""";
++}
+```
