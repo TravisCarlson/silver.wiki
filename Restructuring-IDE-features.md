@@ -11,6 +11,7 @@
 * [0e5f29b](https://github.com/TravisCarlson/silver/commit/0e5f29b0bdd6a6d0e83279e9f59648bccbfb96ff): replace remaining Terminals with subclasses
 * [0c1468a](https://github.com/TravisCarlson/silver/commit/0c1468a912c4757ab80270fc1e79ea74786937c4): add abstract methods to Terminal 
 * [4852d04](https://github.com/TravisCarlson/silver/commit/4852d0427231187b2c5e3daa0e59bae4f8083929): implement getLexerClasses()
+* [98b4ecb](https://github.com/TravisCarlson/silver/commit/98b4ecbc6814e030cd87b537fef3036ab311f59b): build a list of tokens
 
 # Notes
 ## Terminal Constructors
@@ -1100,3 +1101,6 @@ index a4cd982..1a8f289 100644
 +""";
 +}
 ```
+
+## Modify the normal parser to build a list of tokens
+* [98b4ecb](https://github.com/TravisCarlson/silver/commit/98b4ecbc6814e030cd87b537fef3036ab311f59b): build a list of tokens
