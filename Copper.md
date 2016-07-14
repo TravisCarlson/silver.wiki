@@ -173,3 +173,6 @@ public class MathGrammarParser extends edu.umn.cs.melt.copper.runtime.engines.si
         }
 ...
 ```
+
+# SingleDFAEngine
+* abstract class [SingleDFAEngine](https://github.com/melt-umn/copper/blob/develop/src/edu/umn/cs/melt/copper/runtime/engines/single/SingleDFAEngine.java) implements `runEngine()` which is called by the generated parse subclass in `parse()`
