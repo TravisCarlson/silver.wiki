@@ -81,6 +81,48 @@ mv IDEPluginRuntime.jar ../../../jars/
 cd ..
 ```
 
+```
+$ cd runtime/imp/main/
+$ ls src/
+edu
+$ java -jar ../../../jars/RunSilver.jar -G . ide
+Compiling Grammar: ide
+	[/project/melt4/People/travis/silver/grammars/ide/IdeUtil.sv]
+	[/project/melt4/People/travis/silver/grammars/ide/IdeProperty.sv]
+	[/project/melt4/People/travis/silver/grammars/ide/IdeProject.sv]
+	[/project/melt4/People/travis/silver/grammars/ide/IdeMessage.sv]
+	[/project/melt4/People/travis/silver/grammars/ide/IdeResource.sv]
+Compiling Grammar: core
+	[/project/melt4/People/travis/silver/grammars/core/Either.sv]
+	[/project/melt4/People/travis/silver/grammars/core/Location.sv]
+	[/project/melt4/People/travis/silver/grammars/core/Pair.sv]
+	[/project/melt4/People/travis/silver/grammars/core/List.sv]
+	[/project/melt4/People/travis/silver/grammars/core/DocConfig.sv]
+	[/project/melt4/People/travis/silver/grammars/core/String.sv]
+	[/project/melt4/People/travis/silver/grammars/core/Maybe.sv]
+	[/project/melt4/People/travis/silver/grammars/core/Unit.sv]
+	[/project/melt4/People/travis/silver/grammars/core/IO.sv]
+	[/project/melt4/People/travis/silver/grammars/core/ParseResult.sv]
+	[/project/melt4/People/travis/silver/grammars/core/Project.sv]
+	[/project/melt4/People/travis/silver/grammars/core/HackyUnParse.sv]
+Compiling Grammar: core:monad
+	[/project/melt4/People/travis/silver/grammars/core/monad/List.sv]
+	[/project/melt4/People/travis/silver/grammars/core/monad/Maybe.sv]
+	[/project/melt4/People/travis/silver/grammars/core/monad/State.sv]
+	[/project/melt4/People/travis/silver/grammars/core/monad/IO.sv]
+Checking For Errors.
+Writing updated interface files
+	[ide]
+	[core]
+	[core:monad]
+Generating Java Translation.
+	[ide]
+	[core]
+	[core:monad]
+$ ls src/
+core  edu  ide
+```
+
 # self-compile-ide
 
 ```bash
