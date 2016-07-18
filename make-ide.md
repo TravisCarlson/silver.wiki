@@ -208,9 +208,10 @@ ant
 ./plugin/src/silver/composed/idetest/eclipse/property/PropertyControlsProvider.java
 ./plugin/src/silver/composed/idetest/SVIdeInterface.java
 ./plugin/src/silver/composed/idetest/Plugin.java
-`
+```
 
 * `ant` generates many files under `generated/ide/silver.composed.idetest/plugin/resource/` and the following files under `generated/ide/silver.composed.idetest/`
+
 ```
 ./plugin/silver.composed.idetest.jar
 ./plugin/resources/...[lots]...
