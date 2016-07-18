@@ -121,6 +121,57 @@ Generating Java Translation.
 	[core:monad]
 $ ls src/
 core  edu  ide
+$ mvn clean package
+[INFO] Scanning for projects...
+[WARNING] No explicit target runtime environment configuration. Build is platform dependent.
+[INFO] Computing target platform for MavenProject: edu.umn.cs.melt:edu.umn.cs.melt.ide:1.0.0 @ /project/melt4/People/travis/silver/runtime/imp/main/pom.xml
+[INFO] Fetching p2.index from http://download.eclipse.org/releases/helios/ (0B at 0B/s)
+[INFO] Adding repository http://download.eclipse.org/releases/helios
+[INFO] Fetching p2.index from http://download.eclipse.org/releases/helios/201006230900/ (0B at 0B/s)
+[INFO] Fetching p2.index from http://download.eclipse.org/releases/helios/201009240900/ (0B at 0B/s)
+[INFO] Fetching p2.index from http://download.eclipse.org/releases/helios/201102250900/ (0B at 0B/s)
+[INFO] Adding repository http://melt.cs.umn.edu/downloads/imp-mirror
+[INFO] Resolving dependencies of MavenProject: edu.umn.cs.melt:edu.umn.cs.melt.ide:1.0.0 @ /project/melt4/People/travis/silver/runtime/imp/main/pom.xml
+[INFO] Resolving class path of MavenProject: edu.umn.cs.melt:edu.umn.cs.melt.ide:1.0.0 @ /project/melt4/People/travis/silver/runtime/imp/main/pom.xml
+[INFO]                                                                         
+[INFO] ------------------------------------------------------------------------
+[INFO] Building Runtime for Silver-based IDE 1.0.0
+[INFO] ------------------------------------------------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.4.1:clean (default-clean) @ edu.umn.cs.melt.ide ---
+[INFO] 
+[INFO] --- tycho-packaging-plugin:0.22.0:build-qualifier (default-build-qualifier) @ edu.umn.cs.melt.ide ---
+[INFO] The project's OSGi version is 1.0.0
+[INFO] 
+[INFO] --- tycho-packaging-plugin:0.22.0:validate-id (default-validate-id) @ edu.umn.cs.melt.ide ---
+[INFO] 
+[INFO] --- tycho-packaging-plugin:0.22.0:validate-version (default-validate-version) @ edu.umn.cs.melt.ide ---
+[INFO] 
+[INFO] --- maven-resources-plugin:2.4.3:resources (default-resources) @ edu.umn.cs.melt.ide ---
+[WARNING] Using platform encoding (UTF-8 actually) to copy filtered resources, i.e. build is platform dependent!
+[INFO] skip non existing resourceDirectory /project/melt4/People/travis/silver/runtime/imp/main/src/main/resources
+[INFO] 
+[INFO] --- tycho-compiler-plugin:0.22.0:compile (default-compile) @ edu.umn.cs.melt.ide ---
+[INFO] Compiling 225 source files to /project/melt4/People/travis/silver/runtime/imp/main/target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.4.3:testResources (default-testResources) @ edu.umn.cs.melt.ide ---
+[WARNING] Using platform encoding (UTF-8 actually) to copy filtered resources, i.e. build is platform dependent!
+[INFO] skip non existing resourceDirectory /project/melt4/People/travis/silver/runtime/imp/main/src/test/resources
+[INFO] 
+[INFO] --- target-platform-configuration:0.22.0:target-platform (default-target-platform) @ edu.umn.cs.melt.ide ---
+[INFO] 
+[INFO] --- tycho-packaging-plugin:0.22.0:package-plugin (default-package-plugin) @ edu.umn.cs.melt.ide ---
+[INFO] Building jar: /project/melt4/People/travis/silver/runtime/imp/main/target/edu.umn.cs.melt.ide-1.0.0.jar
+[INFO] 
+[INFO] --- tycho-p2-plugin:0.22.0:p2-metadata-default (default-p2-metadata-default) @ edu.umn.cs.melt.ide ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time: 35.072s
+[INFO] Finished at: Mon Jul 18 10:48:12 CDT 2016
+[INFO] Final Memory: 69M/573M
+[INFO] ------------------------------------------------------------------------
+
 ```
 
 # self-compile-ide
