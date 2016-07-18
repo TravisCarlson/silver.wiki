@@ -32,6 +32,9 @@ ant
 ```
 
 # runtime/imp/build.sh
+
+* creates artifact: `jars/IDEPluginRuntime.jar`
+
 ```bash
 #!/bin/bash
 
