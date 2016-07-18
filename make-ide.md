@@ -185,6 +185,55 @@ time java $SVJVM_FLAGS -jar ../jars/RunSilver.jar --clean $@ silver:composed:ide
 ant
 ```
 
+* `RunSilver.jar` generates the following files under `generated/ide/silver.composed.idetest/`:
+```
+./plugin/plugin.xml
+./plugin/src
+./plugin/src/silver
+./plugin/src/silver/composed
+./plugin/src/silver/composed/idetest
+./plugin/src/silver/composed/idetest/copper
+./plugin/src/silver/composed/idetest/copper/parser
+./plugin/src/silver/composed/idetest/copper/parser/Parser_silver_composed_Default_svParse.copper
+./plugin/src/silver/composed/idetest/imp
+./plugin/src/silver/composed/idetest/imp/coloring
+./plugin/src/silver/composed/idetest/imp/coloring/Parser_silver_composed_Default_svParse_TokenClassifier.java
+./plugin/src/silver/composed/idetest/eclipse
+./plugin/src/silver/composed/idetest/eclipse/wizard
+./plugin/src/silver/composed/idetest/eclipse/wizard/newproject
+./plugin/src/silver/composed/idetest/eclipse/wizard/newproject/PropertyGenerator.java
+./plugin/src/silver/composed/idetest/eclipse/wizard/newfile
+./plugin/src/silver/composed/idetest/eclipse/wizard/newfile/PropertyControlsProvider.java
+./plugin/src/silver/composed/idetest/eclipse/property
+./plugin/src/silver/composed/idetest/eclipse/property/PropertyControlsProvider.java
+./plugin/src/silver/composed/idetest/SVIdeInterface.java
+./plugin/src/silver/composed/idetest/Plugin.java
+`
+
+* `ant` generates many files under `generated/ide/silver.composed.idetest/plugin/resource/` and the following files under `generated/ide/silver.composed.idetest/`
+```
+./plugin/silver.composed.idetest.jar
+./plugin/resources/...[lots]...
+./plugin/build.properties
+./plugin/CopperRuntime.jar
+./plugin/src/silver/composed/idetest/copper/parser/Parser_silver_composed_Default_svParse.java
+./plugin/IDEPluginRuntime.jar
+./plugin/SilverRuntime.jar
+./plugin/pom.xml
+./plugin/icons
+./plugin/icons/link_obj.gif
+./plugin/icons/fldr_obj.gif
+./plugin/META-INF
+./plugin/META-INF/MANIFEST.MF
+./feature
+./feature/build.properties
+./feature/pom.xml
+./feature/feature.xml
+./updatesite
+./updatesite/pom.xml
+./updatesite/category.xml
+./pom.xml
+```
 
 # mvn package (pom.xml)
 
