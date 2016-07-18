@@ -25,6 +25,8 @@ mvn package
 
 # self-compile
 
+* creates artifact: `build/silver.composed.Default.jar`
+
 ```bash
 cd build
 time java $SVJVM_FLAGS -jar ../jars/RunSilver.jar --relative-jar $@ silver:composed:Default
