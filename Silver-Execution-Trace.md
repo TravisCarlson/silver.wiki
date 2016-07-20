@@ -2,7 +2,7 @@
 
 * a shell script, source is at [support/bin/silver](https://github.com/melt-umn/silver/blob/develop/support/bin/silver)
 * sets the `$SILVER_HOME` environment variable then calls `java -Xmx1800M -Xss4M -jar /path/to/RunSilver.jar && ant`
-* assumes that `RunSilver.jar` is in the same directory as `silver` (if `silver` is a symbolic link then the link will be followed first)
+* assumes that `RunSilver.jar` is in `../../jars/` relative to the directory containing `silver` (if `silver` is a symbolic link then the link will be followed first)
 
 ```bash
 ...
@@ -20,7 +20,7 @@ java $SVJVM_FLAGS -jar "$SILVER" "$@" && ant
 ```
 
 # RunSilver.jar
-* see [Building-Silver#runtimejavabuildxml](https://github.com/TravisCarlson/silver/wiki/Building-Silver#runtimejavabuildxml)
+* see [Building-Silver#runtimejavabuildxml](https://github.com/TravisCarlson/silver/wiki/Building-Silver#runtimejavabuildxml) for details on how it is built
 * source is at [`runtime/java/src/silver/Compile.java`](https://github.com/melt-umn/silver/blob/develop/runtime/java/src/silver/Compile.java)
 * finds the `jars/` directory: if `$SILVER_HOME` is set then assumes `$SILVER_HOME/jars/`, otherwise appends `../jars/` to the directory containing `RunSilver.jar`
 * (re)sets `$SILVER_HOME` to the parent directory of `jars/`
@@ -74,5 +74,18 @@ public static void main(String[] args) throws MalformedURLException {
         System.err.println("Error invoking silver.  Installation problem?\n");
         throw new RuntimeException("Silver invocation error", t); 
     }    
+}
+```
+
+# silver.composed.Default
+
+* see [Building-Silver#self-compile](https://github.com/TravisCarlson/silver/wiki/Building-Silver#self-compile) for details on how it is built
+* source is at [grammars/silver/composed/Default/Main.sv](https://github.com/melt-umn/silver/blob/develop/grammars/silver/composed/Default/Main.sv)
+
+```
+function main 
+IOVal<Integer> ::= args::[String] ioin::IO
+{
+  return cmdLineRun(args, svParse, sviParse, ioin);
 }
 ```
