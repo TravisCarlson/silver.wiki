@@ -89,3 +89,57 @@ IOVal<Integer> ::= args::[String] ioin::IO
   return cmdLineRun(args, svParse, sviParse, ioin);
 }
 ```
+
+# BuildProcess.sv
+
+* source is at [grammars/silver/driver/BuildProcess.sv](https://github.com/melt-umn/silver/blob/develop/grammars/silver/driver/BuildProcess.sv)
+* parses command line arguments to create a `Decorated CmdArgs`
+* determines build environment (`$SILVER_HOME`, `$GRAMMAR_PATH`, and `$SILVER_GEN`) to create a `BuildEnv`
+* performs sanity checks in `checkPreBuild()` (e.g. grammar is specified and does not contain "/" or ".")
+* calls `buildRun()` (see below) to create a `Decorated Compilation`
+* calls `runAll()` to run the resulting actions
+
+```
+function cmdLineRun
+IOVal<Integer> ::= args::[String]  svParser::SVParser  sviParser::SVIParser  ioin::IO
+{
+  -- Figure out arguments
+  local argResult :: Either<String  Decorated CmdArgs> = parseArgs(args);
+  local a :: Decorated CmdArgs = case argResult of right(t) -> t end;
+  local argErrors :: [String] = case argResult of | left(s) -> [s] | _ -> [] end;
+  
+  -- Figure out build env from environment and args
+  local benvResult :: IOVal<Either<BuildEnv  [String]>> = determineBuildEnv(a, ioin);
+  local benv :: BuildEnv = case benvResult.iovalue of left(t) -> t end;
+  local envErrors :: [String] = case benvResult.iovalue of | right(s) -> s | _ -> [] end;
+  
+  -- Let's start preparing to build
+  local buildGrammar :: String = head(a.buildGrammar);
+  local checkbuild :: IOVal<[String]> =
+    checkPreBuild(a, benv, buildGrammar, benvResult.io);
+
+  -- Build!
+  local buildrun :: IOVal<Decorated Compilation> =
+    buildRun(svParser, sviParser, a, benv, buildGrammar, checkbuild.io);
+  local unit :: Decorated Compilation = buildrun.iovalue;
+
+  -- Run the resulting build actions
+  local actions :: IOVal<Integer> = runAll(sortUnits(unit.postOps), buildrun.io);
+
+  return if !null(argErrors) then
+    ioval(print(head(argErrors), ioin), 1)
+  else if a.displayVersion then
+    ioval(print(
+      "Silver Version 0.4.0-dev\n" ++
+      "SILVER_HOME = " ++ benv.silverHome ++ "\n" ++
+      "SILVER_GEN = " ++ benv.silverGen ++ "\n" ++
+      "GRAMMAR_PATH:\n" ++ implode("\n", benv.grammarPath) ++ "\n\n" ++
+      implode("\n", envErrors), benvResult.io), 1) -- exit with an error code so 'ant' isnt run.
+  else if !null(envErrors ++ checkbuild.iovalue) then
+    ioval(print(implode("\n", envErrors ++ checkbuild.iovalue), checkbuild.io), 1)
+  else if null(unit.grammarList) then
+    ioval(print("The specified grammar (" ++ buildGrammar ++ ") could not be found.\n", buildrun.io), 1)
+  else
+    actions;
+}
+```
