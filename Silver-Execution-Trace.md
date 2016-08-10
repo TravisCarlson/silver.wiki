@@ -100,7 +100,7 @@ IOVal<Integer> ::= args::[String] ioin::IO
 * determines build environment (`$SILVER_HOME`, `$GRAMMAR_PATH`, and `$SILVER_GEN`) to create a `BuildEnv`
 * performs sanity checks in `checkPreBuild()` (e.g. grammar is specified and does not contain "/" or ".")
 * calls `buildRun()` (see below) to create a `Decorated Compilation`
-* calls `runAll()` to run the resulting actions
+* calls `runAll()` to run the resulting actions contained in the `postOps` attribute of the `Compilation`
 
 ```
 {--
@@ -199,5 +199,90 @@ IOVal<Decorated Compilation> ::=
     compileGrammars(svParser, sviParser, benv, unit.recheckGrammars, true, rootStream.io);
 
   return ioval(reRootStream.io, unit);
+}
+```
+
+# compilation
+
+* source is at [grammars/silver/driver/util/Compilation.sv](https://github.com/melt-umn/silver/blob/develop/grammars/silver/driver/util/Compilation.sv)
+
+```
+{--
+ - This abstractly represents a compilation.
+ - Note, in particular, that this does not *DO* any IO at all itself.
+ -
+ - However, it does expect some "flow":
+ -  * 'g' should be examined, and then 'top.recheckGrammars' used to provide 'r'
+ -
+ - @param g  A list of grammar initially read in
+ - @param r  A list of grammars that we re-compiled, due to dirtiness in 'g'
+ - @param buildGrammar  The initial grammar requested built
+ - @param silverHome  The home location of Silver
+ - @param silverGen  The directory to store generated files
+ -}
+abstract production compilation
+top::Compilation ::= g::Grammars  r::Grammars  buildGrammar::String  benv::BuildEnv
+{
+  -- the list of rootspecs coming out of g
+  top.grammarList = g.grammarList;
+  -- the list of grammars that should be re-checked
+  top.recheckGrammars = g.recheckGrammars;
+  
+  g.compiledGrammars = directBuildTree(map(grammarPairing, g.grammarList));
+  -- However, we are then forced to use the interface files that we are going to
+  -- recheck in the .compiledGrammars for the recheck.
+  -- That means they don't see "themselves" but their previous interface file.
+  r.compiledGrammars = g.compiledGrammars;
+  -- This *should* be okay, because the information should be identical in both.
+  
+  -- This determines what is actually needed in this build.
+  -- For example, it excludes "options" and conditional builds that aren't
+  -- actually used / triggered.
+  production grammarsDependedUpon :: [String] =
+    expandAllDeps([buildGrammar], [], g.compiledGrammars);
+  
+  -- Ditto the above, but rootspecs
+  production grammarsRelevant :: [Decorated RootSpec] =
+    keepGrammars(grammarsDependedUpon, g.grammarList);
+  
+  -- JUST the grammars read from source, that are relevant, ignoring rechecked grammars
+  production grammarsToTranslate :: [Decorated RootSpec] =
+    keepGrammars(grammarsDependedUpon, g.translateGrammars);
+  
+  top.allGrammars = g.grammarList ++ r.grammarList;
+
+  top.postOps := []; -- TODO: need to make depend on top.config
+} 
+```
+
+* however, `postOps` is a collection attribute that is aspect-ed in many different files
+```
+$ git grep 'aspect production compilation' | cut -d: -f1
+grammars/silver/analysis/warnings/exporting/Graph.sv
+grammars/silver/definition/flow/driver/DumpGraph.sv
+grammars/silver/driver/GrammarAction.sv
+grammars/silver/driver/util/FlowTypes.sv
+grammars/silver/extension/doc/driver/BuildProcess.sv
+grammars/silver/modification/copper/BuildProcess.sv
+grammars/silver/modification/copper_mda/BuildProcess.sv
+grammars/silver/modification/impide/BuildProcess.sv
+grammars/silver/translation/java/driver/BuildProcess.sv
+```
+
+## GrammarAction.sv
+
+* source is at [grammars/silver/driver/GrammarAction.sv](https://github.com/melt-umn/silver/blob/develop/grammars/silver/driver/GrammarAction.sv)
+* prints errors and writes `Silver.svi` interface files
+* this is where the build messages "Checking For Errors" and "Writing updated interface files" come from
+
+```
+aspect production compilation
+top::Compilation ::= g::Grammars  r::Grammars  buildGrammar::String  benv::BuildEnv
+{
+  top.postOps <- [printAllParsingErrors(g.grammarList ++ r.grammarList)];
+  top.postOps <- [doInterfaces(grammarsToTranslate, benv.silverGen)] ++
+    map(touchIface(_, benv.silverGen), r.grammarList);
+  top.postOps <- if top.config.noBindingChecking then [] else
+    [printAllBindingErrors(g.grammarList ++ r.grammarList)]; 
 }
 ```
