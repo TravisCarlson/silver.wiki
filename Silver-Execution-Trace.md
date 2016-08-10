@@ -93,6 +93,9 @@ IOVal<Integer> ::= args::[String] ioin::IO
 # BuildProcess.sv
 
 * source is at [grammars/silver/driver/BuildProcess.sv](https://github.com/melt-umn/silver/blob/develop/grammars/silver/driver/BuildProcess.sv)
+
+## `cmdLineRun()`
+
 * parses command line arguments to create a `Decorated CmdArgs`
 * determines build environment (`$SILVER_HOME`, `$GRAMMAR_PATH`, and `$SILVER_GEN`) to create a `BuildEnv`
 * performs sanity checks in `checkPreBuild()` (e.g. grammar is specified and does not contain "/" or ".")
@@ -100,6 +103,9 @@ IOVal<Integer> ::= args::[String] ioin::IO
 * calls `runAll()` to run the resulting actions
 
 ```
+{--
+ - Run the silver compiler, as if invoked from the command line.
+ -}
 function cmdLineRun
 IOVal<Integer> ::= args::[String]  svParser::SVParser  sviParser::SVIParser  ioin::IO
 {
@@ -141,5 +147,57 @@ IOVal<Integer> ::= args::[String]  svParser::SVParser  sviParser::SVIParser  ioi
     ioval(print("The specified grammar (" ++ buildGrammar ++ ") could not be found.\n", buildrun.io), 1)
   else
     actions;
+}
+```
+
+## `buildRun()`
+
+* finds the Silver files containing the grammar and all grammars it depends on
+* parses grammars to create a list of `RootSpec`s either by calling `svParse()` on the Silver source files or by calling `sviParse()` on `generated/src/$grammar/Silver.svi` if it exists and is newer than the source
+* creates a `Compilation` that wraps all of the `RootSpec`s in a single data structure
+
+```
+{--
+ - Given an environment and a grammar to build, returns a Compilation.
+ - Note that it's the caller's responsibility to actually evaluation that
+ - compilation's actions.
+ -}
+function buildRun
+IOVal<Decorated Compilation> ::=
+  svParser::SVParser
+  sviParser::SVIParser
+  a::Decorated CmdArgs
+  benv::BuildEnv
+  buildGrammar::String
+  ioin::IO
+{
+  -- Compile grammars. There's some tricky circular program data flow here.
+  -- This does an "initial grammar stream" composed of 
+  -- grammars and interface files that *locally* seem good.
+  local rootStream :: IOVal<[Maybe<RootSpec>]> =
+    compileGrammars(svParser, sviParser, benv, grammarStream, a.doClean, ioin);
+
+  -- The list of grammars to build. This is circular with the above, producing
+  -- a list that's terminated when the response count is equal to the number of emitted
+  -- grammar names.
+  local grammarStream :: [String] =
+    buildGrammar :: eatGrammars(1, [buildGrammar], rootStream.iovalue, unit.grammarList);
+  
+  -- This is, essentially, a data structure representing a compilation.
+  -- Note that it is pure: it doesn't take any actions.
+  local unit :: Compilation =
+    compilation(
+      foldr(consGrammars, nilGrammars(), catMaybes(rootStream.iovalue)),
+      foldr(consGrammars, nilGrammars(), catMaybes(reRootStream.iovalue)),
+      buildGrammar, benv);
+  -- This is something we should probably get rid of, someday. Somehow. It's hard.
+  unit.config = a;
+    
+  -- There is a second circularity here where we use unit.recheckGrammars
+  -- to supply the second parameter to unit.
+  local reRootStream :: IOVal<[Maybe<RootSpec>]> =
+    compileGrammars(svParser, sviParser, benv, unit.recheckGrammars, true, rootStream.io);
+
+  return ioval(reRootStream.io, unit);
 }
 ```
