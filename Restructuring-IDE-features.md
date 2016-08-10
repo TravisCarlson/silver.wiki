@@ -12,6 +12,7 @@
 * [0c1468a](https://github.com/TravisCarlson/silver/commit/0c1468a912c4757ab80270fc1e79ea74786937c4): add abstract methods to Terminal 
 * [4852d04](https://github.com/TravisCarlson/silver/commit/4852d0427231187b2c5e3daa0e59bae4f8083929): implement getLexerClasses()
 * [98b4ecb](https://github.com/TravisCarlson/silver/commit/98b4ecbc6814e030cd87b537fef3036ab311f59b): build a list of tokens
+* [e1f05fd](https://github.com/TravisCarlson/silver/commit/e1f05fdf4e1a92f55002063786e184a10a1819d3): rm copper parse from imp plugin
 
 # Notes
 ## Terminal Constructors
@@ -1104,3 +1105,6 @@ index a4cd982..1a8f289 100644
 
 ## Modify the normal parser to build a list of tokens
 * [98b4ecb](https://github.com/TravisCarlson/silver/commit/98b4ecbc6814e030cd87b537fef3036ab311f59b): build a list of tokens
+
+## Remove the duplicate parser
+* [e1f05fd](https://github.com/TravisCarlson/silver/commit/e1f05fdf4e1a92f55002063786e184a10a1819d3): rm copper parse from imp plugin
