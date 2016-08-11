@@ -14,6 +14,7 @@
 * [98b4ecb](https://github.com/TravisCarlson/silver/commit/98b4ecbc6814e030cd87b537fef3036ab311f59b): build a list of tokens
 * [e1f05fd](https://github.com/TravisCarlson/silver/commit/e1f05fdf4e1a92f55002063786e184a10a1819d3): rm copper parse from imp plugin
 * [da1345d](https://github.com/TravisCarlson/silver/commit/da1345d94175baf71e599adbb16c6b296f7513a5): replace CopperToken/IToken with Terminal 
+* [20252ef](https://github.com/TravisCarlson/silver/commit/20252ef907fb3f63b30cb0873e3ae785c12a5d4f): rm unused nxmlCopper 
 
 # Notes
 ## Terminal Constructors
@@ -1110,3 +1111,4 @@ index a4cd982..1a8f289 100644
 ## Remove the duplicate parser
 * [e1f05fd](https://github.com/TravisCarlson/silver/commit/e1f05fdf4e1a92f55002063786e184a10a1819d3): rm copper parse from imp plugin
 * [da1345d](https://github.com/TravisCarlson/silver/commit/da1345d94175baf71e599adbb16c6b296f7513a5): replace CopperToken/IToken with Terminal 
+* [20252ef](https://github.com/TravisCarlson/silver/commit/20252ef907fb3f63b30cb0873e3ae785c12a5d4f): rm unused nxmlCopper 
